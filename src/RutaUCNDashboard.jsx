@@ -1,3 +1,6 @@
+import Brand from './components/Brand';
+import TripRoute from './components/TripRoute';
+import { colors } from './theme';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
@@ -138,14 +141,6 @@ const RutaUCNDashboard = () => {
     }
   };
 
-  const colors = {
-    azulMarino: '#003366',
-    amarilloMostaza: '#F2A900',
-    blanco: '#FFFFFF',
-    fondoGris: '#F8FAFC',
-    textoSecundario: '#64748B',
-    lineaMenu: '#E2E8F0',
-  };
 
   const styles = {
     container: {
@@ -160,14 +155,14 @@ const RutaUCNDashboard = () => {
     },
     mobileWrapper: {
       width: '100%',
-      maxWidth: '420px',
+      maxWidth: '680px',
       backgroundColor: colors.fondoGris,
       minHeight: '100vh',
       position: 'relative',
     },
     header: {
       padding: '28px 20px 18px 20px',
-      backgroundColor: colors.blanco,
+      backgroundColor: colors.azulMarino,
       borderBottom: `1px solid ${colors.lineaMenu}`,
     },
     topRow: {
@@ -179,13 +174,13 @@ const RutaUCNDashboard = () => {
     },
     greeting: {
       fontSize: '13px',
-      color: colors.textoSecundario,
+      color: colors.blanco,
       margin: 0,
       fontWeight: '600',
     },
     rolePill: {
-      border: `1px solid ${colors.amarilloMostaza}`,
-      backgroundColor: 'rgba(242, 169, 0, 0.14)',
+      border: `1px solid ${colors.azulOceano}`,
+      backgroundColor: colors.azulSuave,
       color: colors.azulMarino,
       borderRadius: '999px',
       padding: '5px 10px',
@@ -196,7 +191,7 @@ const RutaUCNDashboard = () => {
     },
     title: {
       fontSize: '24px',
-      color: colors.azulMarino,
+      color: colors.blanco,
       fontWeight: '800',
       margin: '0 0 14px 0',
       letterSpacing: '-0.4px',
@@ -206,7 +201,7 @@ const RutaUCNDashboard = () => {
       padding: '11px 14px',
       borderRadius: '10px',
       border: `1px solid ${colors.lineaMenu}`,
-      backgroundColor: colors.fondoGris,
+      backgroundColor: colors.blanco,
       fontSize: '14px',
       color: colors.azulMarino,
       boxSizing: 'border-box',
@@ -227,7 +222,7 @@ const RutaUCNDashboard = () => {
       fontWeight: '700',
       cursor: 'pointer',
       whiteSpace: 'nowrap',
-      backgroundColor: activo ? colors.azulMarino : '#EEF2F6',
+      backgroundColor: activo ? colors.azulOceano : colors.azulSuave,
       color: activo ? colors.blanco : colors.azulMarino,
     }),
     feedContainer: {
@@ -249,15 +244,15 @@ const RutaUCNDashboard = () => {
     refreshBtn: {
       background: 'none',
       border: 'none',
-      color: colors.azulMarino,
+      color: colors.azulOceano,
       fontSize: '12px',
       fontWeight: '700',
       cursor: 'pointer',
       padding: 0,
     },
     errorBanner: {
-      backgroundColor: '#FEF2F2',
-      color: '#B91C1C',
+      backgroundColor: colors.rojoFondo,
+      color: colors.rojoTexto,
       borderRadius: '10px',
       padding: '12px',
       fontSize: '13px',
@@ -275,33 +270,11 @@ const RutaUCNDashboard = () => {
       backgroundColor: colors.blanco,
       borderRadius: '16px',
       padding: '20px',
-      marginBottom: '14px',
+      marginBottom: 0,
       boxShadow: '0 6px 20px rgba(0, 51, 102, 0.05)',
       position: 'relative',
       overflow: 'hidden',
       border: `1px solid ${colors.lineaMenu}`,
-    },
-    cardBorder: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      width: '4px',
-      backgroundColor: colors.amarilloMostaza,
-    },
-    timeText: {
-      fontSize: '13px',
-      color: '#B77900',
-      fontWeight: '700',
-      marginBottom: '6px',
-      display: 'block',
-    },
-    destination: {
-      fontSize: '21px',
-      fontWeight: '800',
-      color: colors.azulMarino,
-      margin: '0 0 4px 0',
-      lineHeight: '1.2',
     },
     routeSub: {
       fontSize: '12px',
@@ -329,8 +302,8 @@ const RutaUCNDashboard = () => {
       fontWeight: '700',
     },
     reserveButton: (disabled) => ({
-      backgroundColor: disabled ? '#CBD5E1' : colors.azulMarino,
-      color: disabled ? '#475569' : colors.blanco,
+      backgroundColor: disabled ? colors.azulSuave : colors.amarilloMostaza,
+      color: colors.azulMarino,
       border: 'none',
       padding: '10px 16px',
       borderRadius: '10px',
@@ -355,9 +328,10 @@ const RutaUCNDashboard = () => {
   const primerNombre = (perfil?.nombre || perfil?.correo?.split('@')[0] || 'Estudiante').split(' ')[0];
 
   return (
-    <div style={styles.container}>
-      <div style={styles.mobileWrapper}>
-        <div style={styles.header}>
+    <div className="app-screen" style={styles.container}>
+      <div className="dashboard-shell" style={styles.mobileWrapper}>
+        <header className="dashboard-header" style={styles.header}>
+          <Brand />
           <div style={styles.topRow}>
             <p style={styles.greeting}>Hola, {primerNombre}</p>
             <button
@@ -374,40 +348,46 @@ const RutaUCNDashboard = () => {
             {esConductor ? 'Rutas activas en la UCN' : '¿Hacia dónde vamos hoy?'}
           </h1>
 
-          <input
-            style={styles.searchInput}
-            type="search"
-            placeholder="Buscar sector, destino o punto de encuentro..."
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
+          <div className="dashboard-search">
+            <label htmlFor="trip-search">Encuentra tu próximo viaje</label>
+            <input
+              id="trip-search"
+              style={styles.searchInput}
+              type="search"
+              placeholder="Buscar sector, destino o punto de encuentro..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
 
-          <div style={styles.chipsRow}>
-            {BLOQUES.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                style={styles.chip(bloque === b.id)}
-                onClick={() => setBloque(b.id)}
-              >
-                {b.label}
-              </button>
-            ))}
-            {esConductor && (
-              <button
-                type="button"
-                style={styles.chip(soloMisRutas)}
-                onClick={() => setSoloMisRutas((prev) => !prev)}
-              >
-                Solo mis rutas
-              </button>
-            )}
+            <div style={styles.chipsRow}>
+              {BLOQUES.map((b) => (
+                <button
+                  aria-pressed={bloque === b.id}
+                  key={b.id}
+                  type="button"
+                  style={styles.chip(bloque === b.id)}
+                  onClick={() => setBloque(b.id)}
+                >
+                  {b.label}
+                </button>
+              ))}
+              {esConductor && (
+                <button
+                  type="button"
+                  aria-pressed={soloMisRutas}
+                  style={styles.chip(soloMisRutas)}
+                  onClick={() => setSoloMisRutas((prev) => !prev)}
+                >
+                  Solo mis rutas
+                </button>
+              )}
+            </div>
           </div>
-        </div>
+        </header>
 
-        <div style={styles.feedContainer}>
+        <div className="dashboard-feed" style={styles.feedContainer}>
           <div style={styles.sectionHeader}>
-            <span style={styles.sectionTitle}>
+            <span aria-live="polite" style={styles.sectionTitle}>
               {cargando
                 ? 'Cargando salidas...'
                 : `${viajesFiltrados.length} salida${viajesFiltrados.length === 1 ? '' : 's'} disponible${
@@ -443,7 +423,7 @@ const RutaUCNDashboard = () => {
               )}
             </div>
           ) : (
-            viajesFiltrados.map((viaje, index) => {
+            <div className="trip-grid">{viajesFiltrados.map((viaje) => {
               const esMiViaje = viaje.conductor_id === user?.id;
               const yaReservado = misReservasIds.has(viaje.id);
               const nombreConductor =
@@ -452,32 +432,21 @@ const RutaUCNDashboard = () => {
                 'Conductor UCN';
 
               return (
-                <div key={viaje.id} style={styles.card}>
-                  {index === 0 && <div style={styles.cardBorder} />}
-
-                  <span style={styles.timeText}>
-                    Salida {viaje.hora} hrs • {viaje.origen || 'Campus UCN'}
-                  </span>
-                  <h2 style={styles.destination}>{viaje.destino}</h2>
-                  <p style={styles.routeSub}>
-                    📍 {viaje.punto_encuentro || 'Estacionamientos Ingeniería UCN'}
-                  </p>
-
-                  <div style={styles.metaContainer}>
-                    <div>
-                      <span style={styles.metaLabel}>Conductor</span>
-                      <span style={styles.metaValue}>{nombreConductor}</span>
-                      <div style={{ marginTop: '6px' }}>
-                        <span style={styles.metaLabel}>Disponibilidad y aporte</span>
-                        <span style={styles.metaValue}>
-                          {viaje.cupos} {viaje.cupos === 1 ? 'cupo' : 'cupos'} • {viaje.aporte}
-                        </span>
-                      </div>
-                    </div>
+                <article key={viaje.id} className="trip-card" style={styles.card}>
+                  <div className="trip-summary">
+                    <div><span>Salida</span><strong>{viaje.hora.slice(0, 5)} hrs</strong></div>
+                    <div className="trip-price"><span>Aporte por asiento</span><strong>{viaje.aporte}</strong></div>
+                  </div>
+                  <TripRoute origen={viaje.origen} destino={viaje.destino} />
+                  <p style={styles.routeSub}>Encuentro: {viaje.punto_encuentro || 'Estacionamientos Ingeniería UCN'}</p>
+                  <span className="trip-seats">{viaje.cupos} {viaje.cupos === 1 ? 'cupo disponible' : 'cupos disponibles'}</span>
+                  <div className="trip-footer" style={styles.metaContainer}>
+                    <div><span style={styles.metaLabel}>Conductor</span><span style={styles.metaValue}>{nombreConductor}</span></div>
 
                     {esMiViaje ? (
                       <button
                         type="button"
+                        className="secondary-action"
                         style={styles.reserveButton(false)}
                         onClick={() => navigate('/mis-viajes')}
                       >
@@ -486,6 +455,7 @@ const RutaUCNDashboard = () => {
                     ) : yaReservado ? (
                       <button
                         type="button"
+                        className="secondary-action"
                         style={styles.reserveButton(false)}
                         onClick={() => navigate('/mis-viajes')}
                       >
@@ -498,13 +468,13 @@ const RutaUCNDashboard = () => {
                         disabled={reservandoId === viaje.id}
                         onClick={() => handleReservar(viaje)}
                       >
-                        {reservandoId === viaje.id ? 'Reservando...' : 'Reservar'}
+                        {reservandoId === viaje.id ? 'Reservando...' : 'Solicitar cupo'}
                       </button>
                     )}
                   </div>
-                </div>
+                </article>
               );
-            })
+            })}</div>
           )}
         </div>
       </div>

@@ -17,6 +17,24 @@ export const extraerOchoDigitosCL = (entrada = '') => {
   return digitos.slice(0, 8);
 };
 
+// Conserva todos los dígitos nacionales para validar sin truncar el número.
+export const extraerNumeroNacionalCL = (entrada = '') => {
+  const texto = String(entrada).trim();
+  const digitos = texto.replace(/\D/g, '');
+  if (digitos.startsWith('0056')) return digitos.slice(4);
+  if (digitos.startsWith('56') && (texto.startsWith('+') || digitos.length > 9)) {
+    return digitos.slice(2);
+  }
+  return digitos;
+};
+
+export const formatearNumeroNacionalCL = (entrada = '') => {
+  const digitos = extraerNumeroNacionalCL(entrada);
+  return [digitos.slice(0, 1), digitos.slice(1, 5), digitos.slice(5)]
+    .filter(Boolean)
+    .join(' ');
+};
+
 export const formatearOchoDigitos = (ochoDigitos = '') => {
   const d = extraerOchoDigitosCL(ochoDigitos);
   if (d.length <= 4) return d;

@@ -1,3 +1,5 @@
+import PageHeader from './components/PageHeader';
+import { colors } from './theme';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
@@ -62,14 +64,6 @@ const RutaUCNProfile = () => {
     navigate('/', { replace: true });
   };
 
-  const colors = {
-    azulMarino: '#003366',
-    amarilloMostaza: '#F2A900',
-    blanco: '#FFFFFF',
-    fondoGris: '#F8FAFC',
-    textoSecundario: '#64748B',
-    borde: '#E2E8F0',
-  };
 
   const styles = {
     container: {
@@ -84,7 +78,7 @@ const RutaUCNProfile = () => {
     },
     mobileWrapper: {
       width: '100%',
-      maxWidth: '420px',
+      maxWidth: '680px',
       padding: '24px 20px',
       boxSizing: 'border-box',
     },
@@ -120,9 +114,9 @@ const RutaUCNProfile = () => {
       padding: '12px 14px',
       borderRadius: '10px',
       border: `1px solid ${colors.borde}`,
-      backgroundColor: colors.fondoGris,
+      backgroundColor: colors.blanco,
       color: colors.azulMarino,
-      fontSize: '15px',
+      fontSize: '16px',
       boxSizing: 'border-box',
       marginBottom: '14px',
       outline: 'none',
@@ -136,8 +130,8 @@ const RutaUCNProfile = () => {
       flex: 1,
       padding: '12px 10px',
       borderRadius: '10px',
-      border: `2px solid ${activo ? colors.amarilloMostaza : colors.borde}`,
-      backgroundColor: activo ? 'rgba(242, 169, 0, 0.14)' : colors.blanco,
+      border: `2px solid ${activo ? colors.azulOceano : colors.borde}`,
+      backgroundColor: activo ? colors.azulSuave : colors.blanco,
       color: colors.azulMarino,
       fontWeight: '700',
       fontSize: '13px',
@@ -145,20 +139,20 @@ const RutaUCNProfile = () => {
     }),
     saveBtn: {
       width: '100%',
-      backgroundColor: colors.azulMarino,
-      color: colors.blanco,
+      backgroundColor: colors.amarilloMostaza,
+      color: colors.azulMarino,
       border: 'none',
       borderRadius: '10px',
       padding: '14px',
-      fontSize: '15px',
+      fontSize: '16px',
       fontWeight: '700',
       cursor: 'pointer',
     },
     logoutBtn: {
       width: '100%',
-      backgroundColor: '#FEF2F2',
-      color: '#B91C1C',
-      border: '1px solid #FECACA',
+      backgroundColor: colors.rojoFondo,
+      color: colors.rojoTexto,
+      border: `1px solid ${colors.rojoTexto}`,
       borderRadius: '10px',
       padding: '13px',
       fontSize: '14px',
@@ -168,17 +162,16 @@ const RutaUCNProfile = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="app-screen" style={styles.container}>
       <div style={styles.mobileWrapper}>
-        <h1 style={styles.title}>Mi Perfil UCN</h1>
-        <p style={styles.subtitle}>{perfil?.correo || 'Usuario verificado'}</p>
+        <PageHeader title="Mi perfil UCN" subtitle={perfil?.correo || 'Usuario verificado'} />
 
         <div style={styles.card}>
           {mensaje && (
             <div
               style={{
-                backgroundColor: '#ECFDF5',
-                color: '#047857',
+                backgroundColor: colors.verdeFondo,
+                color: colors.verdeTexto,
                 padding: '10px 12px',
                 borderRadius: '8px',
                 fontSize: '13px',
@@ -191,8 +184,8 @@ const RutaUCNProfile = () => {
           {errorMsg && (
             <div
               style={{
-                backgroundColor: '#FEF2F2',
-                color: '#B91C1C',
+                backgroundColor: colors.rojoFondo,
+                color: colors.rojoTexto,
                 padding: '10px 12px',
                 borderRadius: '8px',
                 fontSize: '13px',
@@ -208,22 +201,22 @@ const RutaUCNProfile = () => {
             <div style={styles.roleRow}>
               <button
                 type="button"
-                style={styles.roleBtn(rol === 'pasajero')}
+                aria-pressed={rol === 'pasajero'} style={styles.roleBtn(rol === 'pasajero')}
                 onClick={() => setRol('pasajero')}
               >
                 🎒 Pasajero
               </button>
               <button
                 type="button"
-                style={styles.roleBtn(rol === 'conductor')}
+                aria-pressed={rol === 'conductor'} style={styles.roleBtn(rol === 'conductor')}
                 onClick={() => setRol('conductor')}
               >
                 🚘 Conductor
               </button>
             </div>
 
-            <label style={styles.label}>Nombre y Apellido</label>
-            <input
+            <label htmlFor="rutaucnprofile-1" style={styles.label}>Nombre y Apellido</label>
+            <input id="rutaucnprofile-1"
               style={styles.input}
               type="text"
               value={nombre}
@@ -246,7 +239,7 @@ const RutaUCNProfile = () => {
               <span
                 style={{
                   padding: '12px 12px',
-                  backgroundColor: '#E8EEF4',
+                  backgroundColor: colors.azulSuave,
                   color: colors.azulMarino,
                   fontWeight: '700',
                   fontSize: '14px',

@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
@@ -72,14 +73,6 @@ const RutaUCNPublish = () => {
     }
   };
 
-  const colors = {
-    azulMarino: '#003366',
-    amarilloMostaza: '#F2A900',
-    blanco: '#FFFFFF',
-    fondoGris: '#F8FAFC',
-    textoSecundario: '#64748B',
-    bordeInput: '#E2E8F0',
-  };
 
   const styles = {
     container: {
@@ -94,7 +87,7 @@ const RutaUCNPublish = () => {
     },
     mobileWrapper: {
       width: '100%',
-      maxWidth: '420px',
+      maxWidth: '680px',
       backgroundColor: colors.fondoGris,
       minHeight: '100vh',
       display: 'flex',
@@ -102,7 +95,7 @@ const RutaUCNPublish = () => {
     },
     header: {
       padding: '22px 20px',
-      backgroundColor: colors.fondoGris,
+      backgroundColor: colors.azulMarino,
       display: 'flex',
       alignItems: 'center',
       gap: '14px',
@@ -111,25 +104,24 @@ const RutaUCNPublish = () => {
       background: 'none',
       border: 'none',
       fontSize: '22px',
-      color: colors.azulMarino,
+      color: colors.blanco,
       cursor: 'pointer',
       padding: 0,
     },
     headerTitle: {
       fontSize: '19px',
-      color: colors.azulMarino,
+      color: colors.blanco,
       fontWeight: '800',
       margin: 0,
     },
     formContainer: {
       backgroundColor: colors.blanco,
-      borderRadius: '24px 24px 0 0',
+      borderRadius: '0 0 24px 24px',
       padding: '24px 20px 32px 20px',
-      flex: 1,
       boxShadow: '0 -4px 20px rgba(0, 51, 102, 0.04)',
     },
     noticeCard: {
-      backgroundColor: 'rgba(242, 169, 0, 0.12)',
+      backgroundColor: colors.azulSuave,
       border: `1px solid ${colors.amarilloMostaza}`,
       borderRadius: '12px',
       padding: '16px',
@@ -153,9 +145,9 @@ const RutaUCNPublish = () => {
     input: {
       width: '100%',
       padding: '13px 14px',
-      fontSize: '15px',
+      fontSize: '16px',
       color: colors.azulMarino,
-      backgroundColor: colors.fondoGris,
+      backgroundColor: colors.blanco,
       border: `1px solid ${colors.bordeInput}`,
       borderRadius: '10px',
       boxSizing: 'border-box',
@@ -171,8 +163,8 @@ const RutaUCNPublish = () => {
       flex: 1,
     },
     errorBanner: {
-      backgroundColor: '#FEF2F2',
-      color: '#B91C1C',
+      backgroundColor: colors.rojoFondo,
+      color: colors.rojoTexto,
       borderRadius: '10px',
       padding: '10px 12px',
       fontSize: '13px',
@@ -194,10 +186,10 @@ const RutaUCNPublish = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="app-screen" style={styles.container}>
       <div style={styles.mobileWrapper}>
         <div style={styles.header}>
-          <button type="button" style={styles.backButton} onClick={() => navigate('/dashboard')}>
+          <button aria-label="Volver a viajes" type="button" style={styles.backButton} onClick={() => navigate('/dashboard')}>
             ←
           </button>
           <h1 style={styles.headerTitle}>Publicar nueva ruta</h1>
@@ -215,8 +207,8 @@ const RutaUCNPublish = () => {
 
           <form onSubmit={handlePublicar}>
             <div style={styles.inputGroup}>
-              <label style={styles.label}>Origen</label>
-              <input
+              <label htmlFor="rutaucnpublish-1" style={styles.label}>Origen</label>
+              <input id="rutaucnpublish-1"
                 style={styles.input}
                 type="text"
                 placeholder="Ej: Campus Guayacán UCN"
@@ -227,8 +219,8 @@ const RutaUCNPublish = () => {
             </div>
 
             <div style={styles.inputGroup}>
-              <label style={styles.label}>Destino Final</label>
-              <input
+              <label htmlFor="rutaucnpublish-2" style={styles.label}>Destino Final</label>
+              <input id="rutaucnpublish-2"
                 style={styles.input}
                 type="text"
                 placeholder="Ej: Sindempart, La Florida, El Llano..."
@@ -239,8 +231,8 @@ const RutaUCNPublish = () => {
             </div>
 
             <div style={styles.inputGroup}>
-              <label style={styles.label}>Punto de encuentro</label>
-              <input
+              <label htmlFor="rutaucnpublish-3" style={styles.label}>Punto de encuentro</label>
+              <input id="rutaucnpublish-3"
                 style={styles.input}
                 type="text"
                 placeholder="Ej: Estacionamientos Ingeniería UCN"
@@ -251,8 +243,8 @@ const RutaUCNPublish = () => {
 
             <div style={styles.row}>
               <div style={styles.halfInput}>
-                <label style={styles.label}>Hora Salida</label>
-                <input
+                <label htmlFor="rutaucnpublish-4" style={styles.label}>Hora Salida</label>
+                <input id="rutaucnpublish-4"
                   style={styles.input}
                   type="time"
                   value={hora}
@@ -261,8 +253,8 @@ const RutaUCNPublish = () => {
                 />
               </div>
               <div style={styles.halfInput}>
-                <label style={styles.label}>Cupos (1-4)</label>
-                <input
+                <label htmlFor="rutaucnpublish-5" style={styles.label}>Cupos (1-4)</label>
+                <input id="rutaucnpublish-5"
                   style={styles.input}
                   type="number"
                   min="1"
@@ -275,8 +267,8 @@ const RutaUCNPublish = () => {
             </div>
 
             <div style={styles.inputGroup}>
-              <label style={styles.label}>Aporte sugerido por asiento</label>
-              <input
+              <label htmlFor="rutaucnpublish-6" style={styles.label}>Aporte sugerido por asiento</label>
+              <input id="rutaucnpublish-6"
                 style={styles.input}
                 type="text"
                 placeholder="Ej: $1.000"

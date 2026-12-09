@@ -1,3 +1,6 @@
+import TripRoute from './components/TripRoute';
+import PageHeader from './components/PageHeader';
+import { colors } from './theme';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { crearEnlaceWhatsApp } from './utils/whatsapp';
 import BottomNav from './components/BottomNav';
@@ -17,15 +20,6 @@ const RutaUCNMatch = () => {
 
   const viaje = location.state?.viaje || viajeGuardado;
 
-  const colors = {
-    azulMarino: '#003366',
-    amarilloMostaza: '#F2A900',
-    blanco: '#FFFFFF',
-    fondoGris: '#F8FAFC',
-    textoSecundario: '#64748B',
-    lineaMenu: '#E2E8F0',
-    verdeWhatsApp: '#25D366',
-  };
 
   const styles = {
     container: {
@@ -40,7 +34,7 @@ const RutaUCNMatch = () => {
     },
     mobileWrapper: {
       width: '100%',
-      maxWidth: '420px',
+      maxWidth: '680px',
       backgroundColor: colors.fondoGris,
       minHeight: 'calc(100vh - 88px)',
       display: 'flex',
@@ -68,7 +62,7 @@ const RutaUCNMatch = () => {
       margin: '0 auto 18px auto',
     },
     checkIcon: {
-      color: colors.blanco,
+      color: colors.azulMarino,
       fontSize: '36px',
       fontWeight: 'bold',
     },
@@ -111,13 +105,13 @@ const RutaUCNMatch = () => {
       textAlign: 'right',
     },
     whatsappButton: {
-      backgroundColor: colors.verdeWhatsApp,
-      color: colors.blanco,
+      backgroundColor: colors.amarilloMostaza,
+      color: colors.azulMarino,
       border: 'none',
       padding: '14px',
       width: '100%',
       borderRadius: '12px',
-      fontSize: '15px',
+      fontSize: '16px',
       fontWeight: '700',
       cursor: 'pointer',
       display: 'flex',
@@ -130,8 +124,8 @@ const RutaUCNMatch = () => {
     },
     secondaryButton: {
       backgroundColor: 'transparent',
-      color: colors.azulMarino,
-      border: `2px solid ${colors.azulMarino}`,
+      color: colors.azulOceano,
+      border: `1px solid ${colors.azulOceano}`,
       padding: '13px',
       width: '100%',
       borderRadius: '12px',
@@ -143,9 +137,10 @@ const RutaUCNMatch = () => {
 
   if (!viaje) {
     return (
-      <div style={styles.container}>
+      <div className="app-screen" style={styles.container}>
         <div style={styles.mobileWrapper}>
-          <div style={styles.successCard}>
+          <PageHeader title="Tu viaje" subtitle="Comparte el camino con la comunidad UCN." />
+        <div className="detail-card" style={styles.successCard}>
             <h1 style={styles.title}>Sin reserva reciente</h1>
             <p style={styles.subtitle}>
               Explora los viajes disponibles o revisa tus reservas activas.
@@ -164,13 +159,14 @@ const RutaUCNMatch = () => {
     );
   }
 
-  const mensaje = `Hola ${viaje.conductorNombre}, reservé un cupo en RutaUCN para tu viaje hacia ${viaje.destino} a las ${viaje.hora} hrs. ¿Nos vemos en ${viaje.punto_encuentro}?`;
+  const mensaje = `Hola ${viaje.conductorNombre}, reservé un cupo en RutaUCN para tu viaje hacia ${viaje.destino} a las ${viaje.hora?.slice(0, 5)} hrs. ¿Nos vemos en ${viaje.punto_encuentro}?`;
   const urlWhatsApp = crearEnlaceWhatsApp(viaje.conductorTelefono, mensaje);
 
   return (
-    <div style={styles.container}>
+    <div className="app-screen" style={styles.container}>
       <div style={styles.mobileWrapper}>
-        <div style={styles.successCard}>
+        <PageHeader title="Tu viaje" subtitle="Comparte el camino con la comunidad UCN." />
+        <div className="detail-card" style={styles.successCard}>
           <div style={styles.iconContainer}>
             <span style={styles.checkIcon}>✓</span>
           </div>
@@ -180,6 +176,7 @@ const RutaUCNMatch = () => {
             Tu asiento hacia <strong>{viaje.destino}</strong> ha sido reservado exitosamente.
           </p>
 
+          <TripRoute origen={viaje.origen} destino={viaje.destino} />
           <div style={styles.detailsBox}>
             <div style={styles.detailRow}>
               <span style={styles.detailLabel}>Conductor</span>
@@ -211,8 +208,8 @@ const RutaUCNMatch = () => {
           ) : (
             <div
               style={{
-                backgroundColor: '#FEF3C7',
-                color: '#92400E',
+                backgroundColor: colors.azulSuave,
+                color: colors.azulMarino,
                 padding: '10px 12px',
                 borderRadius: '10px',
                 fontSize: '12px',

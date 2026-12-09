@@ -1,3 +1,6 @@
+import PageHeader from './components/PageHeader';
+import TripRoute from './components/TripRoute';
+import { colors } from './theme';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
@@ -112,24 +115,15 @@ const RutaUCNMyTrips = () => {
     }
   };
 
-  const colors = {
-    azulMarino: '#003366',
-    amarilloMostaza: '#F2A900',
-    blanco: '#FFFFFF',
-    fondoGris: '#F8FAFC',
-    textoSecundario: '#64748B',
-    borde: '#E2E8F0',
-    verdeWhatsApp: '#25D366',
-  };
 
   const badgeEstilo = (estado) => {
     if (estado === 'finalizado' || estado === 'finalizada')
-      return { backgroundColor: '#ECFDF5', color: '#047857' };
+      return { backgroundColor: colors.verdeFondo, color: colors.verdeTexto };
     if (estado === 'cancelada' || estado === 'cancelado')
-      return { backgroundColor: '#FEF2F2', color: '#B91C1C' };
+      return { backgroundColor: colors.rojoFondo, color: colors.rojoTexto };
     if (estado === 'lleno')
-      return { backgroundColor: '#FEF3C7', color: '#92400E' };
-    return { backgroundColor: '#E0F2FE', color: '#0369A1' };
+      return { backgroundColor: colors.azulSuave, color: colors.azulMarino };
+    return { backgroundColor: colors.azulSuave, color: colors.azulOceano };
   };
 
   const styles = {
@@ -145,7 +139,7 @@ const RutaUCNMyTrips = () => {
     },
     mobileWrapper: {
       width: '100%',
-      maxWidth: '420px',
+      maxWidth: '680px',
       padding: '24px 20px',
       boxSizing: 'border-box',
     },
@@ -157,7 +151,7 @@ const RutaUCNMyTrips = () => {
     },
     tabs: {
       display: 'flex',
-      backgroundColor: '#E2E8F0',
+      backgroundColor: colors.azulSuave,
       borderRadius: '12px',
       padding: '4px',
       marginBottom: '18px',
@@ -170,7 +164,7 @@ const RutaUCNMyTrips = () => {
       fontSize: '13px',
       fontWeight: '700',
       cursor: 'pointer',
-      backgroundColor: activo ? colors.azulMarino : 'transparent',
+      backgroundColor: activo ? colors.azulOceano : 'transparent',
       color: activo ? colors.blanco : colors.azulMarino,
     }),
     card: {
@@ -193,7 +187,7 @@ const RutaUCNMyTrips = () => {
       display: 'inline-flex',
       alignItems: 'center',
       gap: '6px',
-      backgroundColor: colors.verdeWhatsApp,
+      backgroundColor: colors.azulOceano,
       color: colors.blanco,
       textDecoration: 'none',
       padding: '8px 12px',
@@ -202,7 +196,7 @@ const RutaUCNMyTrips = () => {
       fontWeight: '700',
     },
     btnSec: {
-      backgroundColor: '#F1F5F9',
+      backgroundColor: colors.azulSuave,
       color: colors.azulMarino,
       border: 'none',
       padding: '8px 12px',
@@ -212,8 +206,8 @@ const RutaUCNMyTrips = () => {
       cursor: 'pointer',
     },
     btnDanger: {
-      backgroundColor: '#FEF2F2',
-      color: '#B91C1C',
+      backgroundColor: colors.rojoFondo,
+      color: colors.rojoTexto,
       border: 'none',
       padding: '8px 12px',
       borderRadius: '8px',
@@ -224,21 +218,21 @@ const RutaUCNMyTrips = () => {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="app-screen" style={styles.container}>
       <div style={styles.mobileWrapper}>
-        <h1 style={styles.title}>Mi Actividad</h1>
+        <PageHeader title="Mi actividad" subtitle="Tus próximos encuentros empiezan aquí." />
 
         <div style={styles.tabs}>
           <button
             type="button"
-            style={styles.tabBtn(tab === 'reservas')}
+            aria-pressed={tab === 'reservas'} style={styles.tabBtn(tab === 'reservas')}
             onClick={() => setTab('reservas')}
           >
             🎒 Mis Reservas ({misReservas.length})
           </button>
           <button
             type="button"
-            style={styles.tabBtn(tab === 'rutas')}
+            aria-pressed={tab === 'rutas'} style={styles.tabBtn(tab === 'rutas')}
             onClick={() => setTab('rutas')}
           >
             🚘 Mis Rutas ({misRutas.length})
@@ -248,8 +242,8 @@ const RutaUCNMyTrips = () => {
         {errorMsg && (
           <div
             style={{
-              backgroundColor: '#FEF2F2',
-              color: '#B91C1C',
+              backgroundColor: colors.rojoFondo,
+              color: colors.rojoTexto,
               padding: '10px 12px',
               borderRadius: '10px',
               fontSize: '13px',
@@ -271,8 +265,8 @@ const RutaUCNMyTrips = () => {
               <button
                 type="button"
                 style={{
-                  backgroundColor: colors.azulMarino,
-                  color: colors.blanco,
+                  backgroundColor: colors.amarilloMostaza,
+                  color: colors.azulMarino,
                   border: 'none',
                   padding: '10px 16px',
                   borderRadius: '10px',
@@ -305,15 +299,13 @@ const RutaUCNMyTrips = () => {
                       marginBottom: '8px',
                     }}
                   >
-                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#B77900' }}>
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: colors.azulMarino }}>
                       {v.hora} hrs • {v.aporte}
                     </span>
                     <span style={styles.badge(r.estado)}>{r.estado}</span>
                   </div>
 
-                  <h3 style={{ margin: '0 0 4px 0', color: colors.azulMarino, fontSize: '18px' }}>
-                    {v.destino}
-                  </h3>
+                  <TripRoute origen={v.origen} destino={v.destino} />
                   <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: colors.textoSecundario }}>
                     Conductor: <strong>{conductorNombre}</strong> • 📍 {v.punto_encuentro}
                   </p>
@@ -380,15 +372,13 @@ const RutaUCNMyTrips = () => {
                     marginBottom: '6px',
                   }}
                 >
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#B77900' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: colors.azulMarino }}>
                     {ruta.hora} hrs • {ruta.aporte}
                   </span>
                   <span style={styles.badge(ruta.estado)}>{ruta.estado}</span>
                 </div>
 
-                <h3 style={{ margin: '0 0 4px 0', color: colors.azulMarino, fontSize: '18px' }}>
-                  {ruta.destino}
-                </h3>
+                <TripRoute origen={ruta.origen} destino={ruta.destino} />
                 <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: colors.textoSecundario }}>
                   Cupos disponibles: <strong>{ruta.cupos}</strong> • 📍 {ruta.punto_encuentro}
                 </p>

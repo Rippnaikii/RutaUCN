@@ -1,3 +1,4 @@
+import { colors } from './theme';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import RutaUCNLogin from './RutaUCNLogin';
@@ -18,8 +19,8 @@ const ProtectedRoute = ({ children }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#F8FAFC',
-          color: '#003366',
+          backgroundColor: colors.fondoGris,
+          color: colors.azulMarino,
           fontFamily: 'system-ui, -apple-system, sans-serif',
           fontWeight: 700,
         }}
