@@ -1,0 +1,299 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from './supabaseClient';
+import { useAuth } from './AuthContext';
+import BottomNav from './components/BottomNav';
+
+const RutaUCNPublish = () => {
+  const navigate = useNavigate();
+  const { user, perfil, cambiarRol } = useAuth();
+
+  const [origen, setOrigen] = useState('Campus Guayacán UCN');
+  const [destino, setDestino] = useState('');
+  const [puntoEncuentro, setPuntoEncuentro] = useState('Estacionamientos Ingeniería UCN');
+  const [hora, setHora] = useState('18:30');
+  const [cupos, setCupos] = useState(3);
+  const [aporte, setAporte] = useState('$1.000');
+  const [publicando, setPublicando] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const esConductor = perfil?.rol === 'conductor';
+
+  const handlePublicar = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    if (!origen.trim() || !destino.trim() || !hora.trim() || !aporte.trim()) {
+      setErrorMsg('Por favor completa origen, destino, hora y aporte.');
+      return;
+    }
+
+    const cuposNum = Number(cupos);
+    if (Number.isNaN(cuposNum) || cuposNum < 1 || cuposNum > 4) {
+      setErrorMsg('La cantidad de cupos debe estar entre 1 y 4.');
+      return;
+    }
+
+    if (!user) {
+      setErrorMsg('Debes iniciar sesión para publicar una ruta.');
+      return;
+    }
+
+    try {
+      setPublicando(true);
+
+      if (!esConductor) {
+        await cambiarRol('conductor');
+      }
+
+      const { error: viajeError } = await supabase.from('viajes').insert([
+        {
+          conductor_id: user.id,
+          origen: origen.trim(),
+          destino: destino.trim(),
+          punto_encuentro: puntoEncuentro.trim() || 'Estacionamientos Ingeniería UCN',
+          hora: hora.trim(),
+          cupos_totales: cuposNum,
+          cupos: cuposNum,
+          aporte: aporte.trim(),
+          estado: 'activo',
+        },
+      ]);
+
+      if (viajeError) throw viajeError;
+
+      navigate('/mis-viajes', { state: { tab: 'rutas' } });
+    } catch (error) {
+      setErrorMsg(error.message || 'Error al publicar el viaje en Supabase.');
+    } finally {
+      setPublicando(false);
+    }
+  };
+
+  const colors = {
+    azulMarino: '#003366',
+    amarilloMostaza: '#F2A900',
+    blanco: '#FFFFFF',
+    fondoGris: '#F8FAFC',
+    textoSecundario: '#64748B',
+    bordeInput: '#E2E8F0',
+  };
+
+  const styles = {
+    container: {
+      backgroundColor: colors.fondoGris,
+      minHeight: '100vh',
+      fontFamily: 'system-ui, -apple-system, sans-serif',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      paddingBottom: '88px',
+      boxSizing: 'border-box',
+    },
+    mobileWrapper: {
+      width: '100%',
+      maxWidth: '420px',
+      backgroundColor: colors.fondoGris,
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+    },
+    header: {
+      padding: '22px 20px',
+      backgroundColor: colors.fondoGris,
+      display: 'flex',
+      alignItems: 'center',
+      gap: '14px',
+    },
+    backButton: {
+      background: 'none',
+      border: 'none',
+      fontSize: '22px',
+      color: colors.azulMarino,
+      cursor: 'pointer',
+      padding: 0,
+    },
+    headerTitle: {
+      fontSize: '19px',
+      color: colors.azulMarino,
+      fontWeight: '800',
+      margin: 0,
+    },
+    formContainer: {
+      backgroundColor: colors.blanco,
+      borderRadius: '24px 24px 0 0',
+      padding: '24px 20px 32px 20px',
+      flex: 1,
+      boxShadow: '0 -4px 20px rgba(0, 51, 102, 0.04)',
+    },
+    noticeCard: {
+      backgroundColor: 'rgba(242, 169, 0, 0.12)',
+      border: `1px solid ${colors.amarilloMostaza}`,
+      borderRadius: '12px',
+      padding: '16px',
+      marginBottom: '20px',
+      color: colors.azulMarino,
+      fontSize: '13px',
+      lineHeight: '1.45',
+    },
+    inputGroup: {
+      marginBottom: '18px',
+    },
+    label: {
+      display: 'block',
+      fontSize: '12px',
+      color: colors.textoSecundario,
+      textTransform: 'uppercase',
+      letterSpacing: '0.8px',
+      fontWeight: '700',
+      marginBottom: '6px',
+    },
+    input: {
+      width: '100%',
+      padding: '13px 14px',
+      fontSize: '15px',
+      color: colors.azulMarino,
+      backgroundColor: colors.fondoGris,
+      border: `1px solid ${colors.bordeInput}`,
+      borderRadius: '10px',
+      boxSizing: 'border-box',
+      outline: 'none',
+      fontWeight: '500',
+    },
+    row: {
+      display: 'flex',
+      gap: '12px',
+      marginBottom: '18px',
+    },
+    halfInput: {
+      flex: 1,
+    },
+    errorBanner: {
+      backgroundColor: '#FEF2F2',
+      color: '#B91C1C',
+      borderRadius: '10px',
+      padding: '10px 12px',
+      fontSize: '13px',
+      marginBottom: '16px',
+    },
+    publishButton: {
+      backgroundColor: colors.amarilloMostaza,
+      color: colors.azulMarino,
+      border: 'none',
+      padding: '15px',
+      width: '100%',
+      borderRadius: '12px',
+      fontSize: '16px',
+      fontWeight: '800',
+      cursor: publicando ? 'not-allowed' : 'pointer',
+      boxShadow: '0 4px 15px rgba(242, 169, 0, 0.25)',
+      opacity: publicando ? 0.7 : 1,
+    },
+  };
+
+  return (
+    <div style={styles.container}>
+      <div style={styles.mobileWrapper}>
+        <div style={styles.header}>
+          <button type="button" style={styles.backButton} onClick={() => navigate('/dashboard')}>
+            ←
+          </button>
+          <h1 style={styles.headerTitle}>Publicar nueva ruta</h1>
+        </div>
+
+        <div style={styles.formContainer}>
+          {!esConductor && (
+            <div style={styles.noticeCard}>
+              <strong>Actualmente estás en Modo Pasajero.</strong> Al publicar este viaje
+              cambiaremos tu cuenta a <strong>Modo Conductor</strong> automáticamente.
+            </div>
+          )}
+
+          {errorMsg && <div style={styles.errorBanner}>{errorMsg}</div>}
+
+          <form onSubmit={handlePublicar}>
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Origen</label>
+              <input
+                style={styles.input}
+                type="text"
+                placeholder="Ej: Campus Guayacán UCN"
+                value={origen}
+                onChange={(e) => setOrigen(e.target.value)}
+                required
+              />
+            </div>
+
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Destino Final</label>
+              <input
+                style={styles.input}
+                type="text"
+                placeholder="Ej: Sindempart, La Florida, El Llano..."
+                value={destino}
+                onChange={(e) => setDestino(e.target.value)}
+                required
+              />
+            </div>
+
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Punto de encuentro</label>
+              <input
+                style={styles.input}
+                type="text"
+                placeholder="Ej: Estacionamientos Ingeniería UCN"
+                value={puntoEncuentro}
+                onChange={(e) => setPuntoEncuentro(e.target.value)}
+              />
+            </div>
+
+            <div style={styles.row}>
+              <div style={styles.halfInput}>
+                <label style={styles.label}>Hora Salida</label>
+                <input
+                  style={styles.input}
+                  type="time"
+                  value={hora}
+                  onChange={(e) => setHora(e.target.value)}
+                  required
+                />
+              </div>
+              <div style={styles.halfInput}>
+                <label style={styles.label}>Cupos (1-4)</label>
+                <input
+                  style={styles.input}
+                  type="number"
+                  min="1"
+                  max="4"
+                  value={cupos}
+                  onChange={(e) => setCupos(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Aporte sugerido por asiento</label>
+              <input
+                style={styles.input}
+                type="text"
+                placeholder="Ej: $1.000"
+                value={aporte}
+                onChange={(e) => setAporte(e.target.value)}
+                required
+              />
+            </div>
+
+            <button type="submit" style={styles.publishButton} disabled={publicando}>
+              {publicando ? 'Publicando...' : 'Publicar Viaje'}
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+};
+
+export default RutaUCNPublish;

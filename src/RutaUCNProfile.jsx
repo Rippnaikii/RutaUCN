@@ -1,0 +1,245 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from './AuthContext';
+import BottomNav from './components/BottomNav';
+
+const RutaUCNProfile = () => {
+  const navigate = useNavigate();
+  const { perfil, actualizarPerfil, cerrarSesion } = useAuth();
+
+  const [nombre, setNombre] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [rol, setRol] = useState('pasajero');
+  const [guardando, setGuardando] = useState(false);
+  const [mensaje, setMensaje] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (perfil) {
+      setNombre(perfil.nombre || '');
+      setTelefono(perfil.telefono || '');
+      setRol(perfil.rol || 'pasajero');
+    }
+  }, [perfil]);
+
+  const handleGuardar = async (e) => {
+    e.preventDefault();
+    setMensaje('');
+    setErrorMsg('');
+
+    if (!nombre.trim()) {
+      setErrorMsg('Tu nombre no puede quedar vacío.');
+      return;
+    }
+
+    try {
+      setGuardando(true);
+      await actualizarPerfil({ nombre, telefono, rol });
+      setMensaje('Perfil actualizado correctamente.');
+    } catch (err) {
+      setErrorMsg(err.message || 'Error al guardar tu perfil.');
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await cerrarSesion();
+    navigate('/', { replace: true });
+  };
+
+  const colors = {
+    azulMarino: '#003366',
+    amarilloMostaza: '#F2A900',
+    blanco: '#FFFFFF',
+    fondoGris: '#F8FAFC',
+    textoSecundario: '#64748B',
+    borde: '#E2E8F0',
+  };
+
+  const styles = {
+    container: {
+      backgroundColor: colors.fondoGris,
+      minHeight: '100vh',
+      fontFamily: 'system-ui, -apple-system, sans-serif',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      paddingBottom: '88px',
+      boxSizing: 'border-box',
+    },
+    mobileWrapper: {
+      width: '100%',
+      maxWidth: '420px',
+      padding: '24px 20px',
+      boxSizing: 'border-box',
+    },
+    title: {
+      fontSize: '24px',
+      fontWeight: '800',
+      color: colors.azulMarino,
+      margin: '0 0 4px 0',
+    },
+    subtitle: {
+      fontSize: '13px',
+      color: colors.textoSecundario,
+      margin: '0 0 20px 0',
+    },
+    card: {
+      backgroundColor: colors.blanco,
+      borderRadius: '16px',
+      padding: '20px',
+      border: `1px solid ${colors.borde}`,
+      marginBottom: '16px',
+    },
+    label: {
+      display: 'block',
+      fontSize: '12px',
+      fontWeight: '700',
+      color: colors.textoSecundario,
+      textTransform: 'uppercase',
+      letterSpacing: '0.6px',
+      marginBottom: '6px',
+    },
+    input: {
+      width: '100%',
+      padding: '12px 14px',
+      borderRadius: '10px',
+      border: `1px solid ${colors.borde}`,
+      backgroundColor: colors.fondoGris,
+      color: colors.azulMarino,
+      fontSize: '15px',
+      boxSizing: 'border-box',
+      marginBottom: '14px',
+      outline: 'none',
+    },
+    roleRow: {
+      display: 'flex',
+      gap: '10px',
+      marginBottom: '18px',
+    },
+    roleBtn: (activo) => ({
+      flex: 1,
+      padding: '12px 10px',
+      borderRadius: '10px',
+      border: `2px solid ${activo ? colors.amarilloMostaza : colors.borde}`,
+      backgroundColor: activo ? 'rgba(242, 169, 0, 0.14)' : colors.blanco,
+      color: colors.azulMarino,
+      fontWeight: '700',
+      fontSize: '13px',
+      cursor: 'pointer',
+    }),
+    saveBtn: {
+      width: '100%',
+      backgroundColor: colors.azulMarino,
+      color: colors.blanco,
+      border: 'none',
+      borderRadius: '10px',
+      padding: '14px',
+      fontSize: '15px',
+      fontWeight: '700',
+      cursor: 'pointer',
+    },
+    logoutBtn: {
+      width: '100%',
+      backgroundColor: '#FEF2F2',
+      color: '#B91C1C',
+      border: '1px solid #FECACA',
+      borderRadius: '10px',
+      padding: '13px',
+      fontSize: '14px',
+      fontWeight: '700',
+      cursor: 'pointer',
+    },
+  };
+
+  return (
+    <div style={styles.container}>
+      <div style={styles.mobileWrapper}>
+        <h1 style={styles.title}>Mi Perfil UCN</h1>
+        <p style={styles.subtitle}>{perfil?.correo || 'Usuario verificado'}</p>
+
+        <div style={styles.card}>
+          {mensaje && (
+            <div
+              style={{
+                backgroundColor: '#ECFDF5',
+                color: '#047857',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                fontSize: '13px',
+                marginBottom: '14px',
+              }}
+            >
+              {mensaje}
+            </div>
+          )}
+          {errorMsg && (
+            <div
+              style={{
+                backgroundColor: '#FEF2F2',
+                color: '#B91C1C',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                fontSize: '13px',
+                marginBottom: '14px',
+              }}
+            >
+              {errorMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleGuardar}>
+            <label style={styles.label}>Rol activo en la plataforma</label>
+            <div style={styles.roleRow}>
+              <button
+                type="button"
+                style={styles.roleBtn(rol === 'pasajero')}
+                onClick={() => setRol('pasajero')}
+              >
+                🎒 Pasajero
+              </button>
+              <button
+                type="button"
+                style={styles.roleBtn(rol === 'conductor')}
+                onClick={() => setRol('conductor')}
+              >
+                🚘 Conductor
+              </button>
+            </div>
+
+            <label style={styles.label}>Nombre y Apellido</label>
+            <input
+              style={styles.input}
+              type="text"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="Ej: Demian Morales"
+            />
+
+            <label style={styles.label}>Teléfono WhatsApp</label>
+            <input
+              style={styles.input}
+              type="tel"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="Ej: +56 9 8765 4321"
+            />
+
+            <button type="submit" style={styles.saveBtn} disabled={guardando}>
+              {guardando ? 'Guardando...' : 'Guardar cambios'}
+            </button>
+          </form>
+        </div>
+
+        <button type="button" style={styles.logoutBtn} onClick={handleLogout}>
+          Cerrar sesión
+        </button>
+      </div>
+
+      <BottomNav />
+    </div>
+  );
+};
+
+export default RutaUCNProfile;

@@ -1,0 +1,92 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './AuthContext';
+import RutaUCNLogin from './RutaUCNLogin';
+import RutaUCNDashboard from './RutaUCNDashboard';
+import RutaUCNPublish from './RutaUCNPublish';
+import RutaUCNMatch from './RutaUCNMatch';
+import RutaUCNMyTrips from './RutaUCNMyTrips';
+import RutaUCNProfile from './RutaUCNProfile';
+
+const ProtectedRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#F8FAFC',
+          color: '#003366',
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontWeight: 700,
+        }}
+      >
+        Cargando RutaUCN...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<RutaUCNLogin />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <RutaUCNDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/publicar"
+            element={
+              <ProtectedRoute>
+                <RutaUCNPublish />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/match"
+            element={
+              <ProtectedRoute>
+                <RutaUCNMatch />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mis-viajes"
+            element={
+              <ProtectedRoute>
+                <RutaUCNMyTrips />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/perfil"
+            element={
+              <ProtectedRoute>
+                <RutaUCNProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;
