@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useAuth } from './AuthContext';
+import { obtenerMensajeError } from './utils/errorMessages';
 import BottomNav from './components/BottomNav';
 
 const RutaUCNPublish = () => {
@@ -64,7 +65,8 @@ const RutaUCNPublish = () => {
 
       navigate('/mis-viajes', { state: { tab: 'rutas' } });
     } catch (error) {
-      setErrorMsg(error.message || 'Error al publicar el viaje en Supabase.');
+      const info = obtenerMensajeError(error, 'publicar el viaje');
+      setErrorMsg(`${info.titulo}: ${info.mensaje}`);
     } finally {
       setPublicando(false);
     }

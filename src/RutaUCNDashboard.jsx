@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useAuth } from './AuthContext';
+import { obtenerMensajeError } from './utils/errorMessages';
 import BottomNav from './components/BottomNav';
 
 const BLOQUES = [
@@ -120,7 +121,8 @@ const RutaUCNDashboard = () => {
       sessionStorage.setItem('rutaucn_ultimo_match', JSON.stringify(matchPayload));
       navigate('/match', { state: { viaje: matchPayload } });
     } catch (err) {
-      setErrorMsg(err.message || 'No se pudo completar la reserva.');
+      const info = obtenerMensajeError(err, 'reservar el cupo');
+      setErrorMsg(`${info.titulo}: ${info.mensaje}`);
     } finally {
       setReservandoId(null);
     }

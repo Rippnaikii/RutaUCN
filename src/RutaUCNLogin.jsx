@@ -7,6 +7,7 @@ import {
   formatearOchoDigitos,
   formatearTelefonoCLCompleto,
 } from './utils/whatsapp';
+import { obtenerMensajeError, forzarRecargaLimpia } from './utils/errorMessages';
 
 const RutaUCNLogin = () => {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ const RutaUCNLogin = () => {
   const [telefono, setTelefono] = useState('');
   const [rol, setRol] = useState('pasajero');
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorInfo, setErrorInfo] = useState(null);
   const [infoMsg, setInfoMsg] = useState('');
 
   useEffect(() => {
@@ -30,27 +31,39 @@ const RutaUCNLogin = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
+    setErrorInfo(null);
     setInfoMsg('');
 
     const emailLimpio = correo.trim().toLowerCase();
     if (!esCorreoUCN(emailLimpio)) {
-      setErrorMsg('Solo se permiten correos institucionales terminados en @alumnos.ucn.cl.');
+      setErrorInfo({
+        titulo: 'Correo no institucional',
+        mensaje: 'Solo se permiten correos institucionales terminados en @alumnos.ucn.cl.',
+      });
       return;
     }
 
     if (password.length < 6) {
-      setErrorMsg('La contraseña debe tener al menos 6 caracteres.');
+      setErrorInfo({
+        titulo: 'Contraseña muy corta',
+        mensaje: 'La contraseña debe tener al menos 6 caracteres.',
+      });
       return;
     }
 
     if (modo === 'registro') {
       if (!nombre.trim()) {
-        setErrorMsg('Ingresa tu nombre y apellido para que otros estudiantes puedan identificarte.');
+        setErrorInfo({
+          titulo: 'Falta tu nombre',
+          mensaje: 'Ingresa tu nombre y apellido para que otros estudiantes puedan identificarte.',
+        });
         return;
       }
       if (extraerOchoDigitosCL(telefono).length !== 8) {
-        setErrorMsg('Ingresa los 8 dígitos de tu celular chileno (después de +56 9).');
+        setErrorInfo({
+          titulo: 'Teléfono incompleto',
+          mensaje: 'Ingresa los 8 dígitos de tu celular chileno (después de +56 9).',
+        });
         return;
       }
     }
@@ -66,15 +79,7 @@ const RutaUCNLogin = () => {
           password,
         });
 
-        if (error) {
-          if (error.message.toLowerCase().includes('invalid login credentials')) {
-            throw new Error('Correo o contraseña incorrectos.');
-          }
-          if (error.message.toLowerCase().includes('email not confirmed')) {
-            throw new Error('Tu correo aún no está confirmado. Revisa tu bandeja UCN o pide al administrador desactivar la confirmación de correo en Supabase.');
-          }
-          throw error;
-        }
+        if (error) throw error;
 
         if (data?.user) {
           await cargarPerfil(data.user);
@@ -96,31 +101,27 @@ const RutaUCNLogin = () => {
         if (error) throw error;
 
         if (data?.session && data?.user) {
-          await supabase.from('usuarios').upsert({
+          const { error: upsertErr } = await supabase.from('usuarios').upsert({
             id: data.user.id,
             correo: emailLimpio,
             nombre: nombre.trim(),
             telefono: telefonoFormateado,
             rol,
           });
+          if (upsertErr) throw upsertErr;
           await cargarPerfil(data.user);
           navigate('/dashboard', { replace: true });
         } else {
           setInfoMsg(
-            `Cuenta creada para ${emailLimpio}. Si Supabase tiene confirmación de correo activa, revisa tu correo institucional y luego inicia sesión.`
+            `Cuenta creada para ${emailLimpio}. Si la confirmación de correo está activa, revisa tu bandeja UCN y luego inicia sesión.`
           );
           setModo('login');
         }
       }
     } catch (err) {
-      const msg = err.message || '';
-      if (msg.toLowerCase().includes('failed to fetch')) {
-        setErrorMsg(
-          'No se pudo conectar con Supabase. Verifica que VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY estén configuradas en Vercel y haz Redeploy.'
-        );
-      } else {
-        setErrorMsg(msg || 'Ocurrió un error al autenticar.');
-      }
+      setErrorInfo(
+        obtenerMensajeError(err, modo === 'login' ? 'iniciar sesión' : 'crear tu cuenta')
+      );
     } finally {
       setLoading(false);
     }
@@ -301,7 +302,7 @@ const RutaUCNLogin = () => {
             style={styles.tab(modo === 'login')}
             onClick={() => {
               setModo('login');
-              setErrorMsg('');
+              setErrorInfo(null);
               setInfoMsg('');
             }}
           >
@@ -312,7 +313,7 @@ const RutaUCNLogin = () => {
             style={styles.tab(modo === 'registro')}
             onClick={() => {
               setModo('registro');
-              setErrorMsg('');
+              setErrorInfo(null);
               setInfoMsg('');
             }}
           >
@@ -320,7 +321,38 @@ const RutaUCNLogin = () => {
           </button>
         </div>
 
-        {errorMsg && <div style={styles.alertError}>{errorMsg}</div>}
+        {errorInfo && (
+          <div style={styles.alertError}>
+            <div style={{ fontWeight: '800', marginBottom: '4px' }}>
+              ⚠️ {errorInfo.titulo}
+            </div>
+            <div>{errorInfo.mensaje}</div>
+            {errorInfo.detalle && (
+              <div style={{ fontSize: '11px', opacity: 0.8, marginTop: '6px' }}>
+                Detalle: {errorInfo.detalle}
+              </div>
+            )}
+            {errorInfo.esRed && (
+              <button
+                type="button"
+                onClick={forzarRecargaLimpia}
+                style={{
+                  marginTop: '10px',
+                  backgroundColor: colors.rojoTexto,
+                  color: colors.blanco,
+                  border: 'none',
+                  borderRadius: '6px',
+                  padding: '7px 12px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                }}
+              >
+                ↻ Recargar y actualizar app
+              </button>
+            )}
+          </div>
+        )}
         {infoMsg && <div style={styles.alertInfo}>{infoMsg}</div>}
 
         <form onSubmit={handleSubmit}>
