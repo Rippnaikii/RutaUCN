@@ -2,6 +2,11 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useAuth, esCorreoUCN } from './AuthContext';
+import {
+  extraerOchoDigitosCL,
+  formatearOchoDigitos,
+  formatearTelefonoCLCompleto,
+} from './utils/whatsapp';
 
 const RutaUCNLogin = () => {
   const navigate = useNavigate();
@@ -44,12 +49,13 @@ const RutaUCNLogin = () => {
         setErrorMsg('Ingresa tu nombre y apellido para que otros estudiantes puedan identificarte.');
         return;
       }
-      const digitosTel = telefono.replace(/\D/g, '');
-      if (digitosTel.length < 8) {
-        setErrorMsg('Ingresa un número de WhatsApp válido (ej: +56 9 1234 5678).');
+      if (extraerOchoDigitosCL(telefono).length !== 8) {
+        setErrorMsg('Ingresa los 8 dígitos de tu celular chileno (después de +56 9).');
         return;
       }
     }
+
+    const telefonoFormateado = formatearTelefonoCLCompleto(telefono);
 
     try {
       setLoading(true);
@@ -81,7 +87,7 @@ const RutaUCNLogin = () => {
           options: {
             data: {
               nombre: nombre.trim(),
-              telefono: telefono.trim(),
+              telefono: telefonoFormateado,
               rol,
             },
           },
@@ -94,7 +100,7 @@ const RutaUCNLogin = () => {
             id: data.user.id,
             correo: emailLimpio,
             nombre: nombre.trim(),
-            telefono: telefono.trim(),
+            telefono: telefonoFormateado,
             rol,
           });
           await cargarPerfil(data.user);
@@ -107,7 +113,14 @@ const RutaUCNLogin = () => {
         }
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Ocurrió un error al autenticar.');
+      const msg = err.message || '';
+      if (msg.toLowerCase().includes('failed to fetch')) {
+        setErrorMsg(
+          'No se pudo conectar con Supabase. Verifica que VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY estén configuradas en Vercel y haz Redeploy.'
+        );
+      } else {
+        setErrorMsg(msg || 'Ocurrió un error al autenticar.');
+      }
     } finally {
       setLoading(false);
     }
@@ -347,14 +360,47 @@ const RutaUCNLogin = () => {
 
               <div style={styles.field}>
                 <label style={styles.label}>WhatsApp de coordinación</label>
-                <input
-                  style={styles.input}
-                  type="tel"
-                  placeholder="Ej: +56 9 8765 4321"
-                  value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
-                  required
-                />
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    backgroundColor: colors.fondoGris,
+                    border: `1px solid ${colors.borde}`,
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <span
+                    style={{
+                      padding: '12px 12px',
+                      backgroundColor: '#E8EEF4',
+                      color: colors.azulMarino,
+                      fontWeight: '700',
+                      fontSize: '14px',
+                      borderRight: `1px solid ${colors.borde}`,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    🇨🇱 +56 9
+                  </span>
+                  <input
+                    style={{
+                      ...styles.input,
+                      border: 'none',
+                      borderRadius: 0,
+                      backgroundColor: 'transparent',
+                    }}
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="8765 4321"
+                    value={telefono}
+                    onChange={(e) => setTelefono(formatearOchoDigitos(e.target.value))}
+                    required
+                  />
+                </div>
+                <span style={{ fontSize: '11px', color: colors.textoSecundario, marginTop: '4px', display: 'block' }}>
+                  Solo ingresa tus 8 dígitos (el +56 9 ya viene incluido).
+                </span>
               </div>
             </>
           )}

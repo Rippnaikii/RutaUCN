@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
+import {
+  extraerOchoDigitosCL,
+  formatearOchoDigitos,
+  formatearTelefonoCLCompleto,
+} from './utils/whatsapp';
 import BottomNav from './components/BottomNav';
 
 const RutaUCNProfile = () => {
@@ -17,7 +22,7 @@ const RutaUCNProfile = () => {
   useEffect(() => {
     if (perfil) {
       setNombre(perfil.nombre || '');
-      setTelefono(perfil.telefono || '');
+      setTelefono(formatearOchoDigitos(perfil.telefono || ''));
       setRol(perfil.rol || 'pasajero');
     }
   }, [perfil]);
@@ -32,9 +37,18 @@ const RutaUCNProfile = () => {
       return;
     }
 
+    if (telefono.trim() && extraerOchoDigitosCL(telefono).length !== 8) {
+      setErrorMsg('Ingresa los 8 dígitos de tu celular chileno (después de +56 9).');
+      return;
+    }
+
     try {
       setGuardando(true);
-      await actualizarPerfil({ nombre, telefono, rol });
+      await actualizarPerfil({
+        nombre,
+        telefono: telefono.trim() ? formatearTelefonoCLCompleto(telefono) : '',
+        rol,
+      });
       setMensaje('Perfil actualizado correctamente.');
     } catch (err) {
       setErrorMsg(err.message || 'Error al guardar tu perfil.');
@@ -218,13 +232,45 @@ const RutaUCNProfile = () => {
             />
 
             <label style={styles.label}>Teléfono WhatsApp</label>
-            <input
-              style={styles.input}
-              type="tel"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-              placeholder="Ej: +56 9 8765 4321"
-            />
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                backgroundColor: colors.fondoGris,
+                border: `1px solid ${colors.borde}`,
+                borderRadius: '10px',
+                overflow: 'hidden',
+                marginBottom: '14px',
+              }}
+            >
+              <span
+                style={{
+                  padding: '12px 12px',
+                  backgroundColor: '#E8EEF4',
+                  color: colors.azulMarino,
+                  fontWeight: '700',
+                  fontSize: '14px',
+                  borderRight: `1px solid ${colors.borde}`,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                🇨🇱 +56 9
+              </span>
+              <input
+                style={{
+                  ...styles.input,
+                  border: 'none',
+                  borderRadius: 0,
+                  marginBottom: 0,
+                  backgroundColor: 'transparent',
+                }}
+                type="tel"
+                inputMode="numeric"
+                value={telefono}
+                onChange={(e) => setTelefono(formatearOchoDigitos(e.target.value))}
+                placeholder="8765 4321"
+              />
+            </div>
 
             <button type="submit" style={styles.saveBtn} disabled={guardando}>
               {guardando ? 'Guardando...' : 'Guardar cambios'}
