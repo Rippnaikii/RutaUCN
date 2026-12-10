@@ -7,6 +7,7 @@ import RutaUCNPublish from './RutaUCNPublish';
 import RutaUCNMatch from './RutaUCNMatch';
 import RutaUCNMyTrips from './RutaUCNMyTrips';
 import RutaUCNProfile from './RutaUCNProfile';
+import RutaUCNPublicProfile from './RutaUCNPublicProfile';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -83,6 +84,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/estudiantes/:id" element={<ProtectedRoute><RutaUCNPublicProfile /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>

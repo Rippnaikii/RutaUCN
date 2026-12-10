@@ -1,3 +1,4 @@
+import { StudentLink } from './components/StudentIdentity';
 import TripRoute from './components/TripRoute';
 import PageHeader from './components/PageHeader';
 import { colors } from './theme';
@@ -180,7 +181,7 @@ const RutaUCNMatch = () => {
           <div style={styles.detailsBox}>
             <div style={styles.detailRow}>
               <span style={styles.detailLabel}>Conductor</span>
-              <span style={styles.detailValue}>{viaje.conductorNombre}</span>
+              <StudentLink id={viaje.conductorId} nombre={viaje.conductorNombre} />
             </div>
             <div style={styles.detailRow}>
               <span style={styles.detailLabel}>Salida</span>

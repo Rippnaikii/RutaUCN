@@ -18,7 +18,7 @@ button, a { transition: box-shadow 160ms ease, filter 160ms ease; }
 button:not(:disabled):hover, a:hover { filter: brightness(.95); }
 button:not(:disabled):active, a:active { filter: brightness(.9); }
 button:disabled { opacity: .65; cursor: not-allowed !important; }
-:is(button, a, input, select, textarea):focus-visible {
+:is(button, a, input, select, textarea, summary):focus-visible {
   outline: 3px solid var(--ocean) !important; outline-offset: 3px; box-shadow: 0 0 0 6px var(--white);
 }
 h1, h2, h3, p, strong { overflow-wrap: anywhere; }
@@ -70,3 +70,64 @@ a { color: var(--ocean); }
   .login-card { padding: 24px 18px !important; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+/* Perfil: las mismas superficies, colores y tarjetas del listado. */
+.profile-shell { width: min(100%, 760px); margin: 0 auto; padding: 28px 20px; }
+.profile-page-title { margin: 0 0 8px; font-size: clamp(28px, 5vw, 36px); letter-spacing: -1px; }
+.profile-intro { margin: 0 0 24px; color: var(--muted); line-height: 1.5; }
+.profile-identity { display: flex; gap: 20px; align-items: center; padding: 28px; background: var(--night); color: var(--white); border-radius: 22px 22px 0 0; }
+.profile-identity > div { min-width: 0; }
+.profile-identity h2 { margin: 4px 0 12px; font-size: clamp(23px, 4vw, 30px); line-height: 1.2; }
+.profile-eyebrow { margin: 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+.student-avatar { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 76px; flex-shrink: 0; border-radius: 50%; background: var(--blue-soft); color: var(--night); font-size: 26px; font-weight: 800; border: 2px solid var(--white); }
+.student-avatar--small { width: 36px; height: 36px; font-size: 13px; border: 1px solid var(--border); }
+.profile-verified { display: inline-block; background: var(--amber); color: var(--night); font-size: 12px; font-weight: 750; padding: 7px 10px; border-radius: 8px; }
+.profile-identity-actions { background: var(--white); border: 1px solid var(--border); border-top: 0; padding: 20px 24px; border-radius: 0 0 22px 22px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.profile-identity-actions p { flex: 1 1 220px; margin: 0; }
+.profile-section { padding: 24px; background: var(--white); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 24px; }
+.profile-section h2 { margin: 0 0 18px; font-size: 21px; letter-spacing: -.4px; }
+.profile-note { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 0 16px; }
+.profile-button { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 11px 16px; background: var(--white); color: var(--ocean); border: 1px solid var(--ocean); border-radius: 10px; font-weight: 750; font-size: 14px; cursor: pointer; text-decoration: none; }
+.profile-button--primary { color: var(--night); background: var(--amber); border-color: var(--amber); }
+.profile-button--danger { color: var(--danger); border-color: var(--danger); }
+.profile-tabs { display: flex; padding: 4px; border-radius: 12px; background: var(--blue-soft); gap: 4px; margin-bottom: 20px; }
+.profile-tabs button { flex: 1; background: transparent; color: var(--ocean); border: 0; border-radius: 9px; padding: 10px 8px; font-weight: 700; cursor: pointer; }
+.profile-tabs button[aria-selected='true'] { background: var(--ocean); color: var(--white); }
+.profile-empty { text-align: center; padding: 18px 0 8px; }
+.profile-empty h3 { font-size: 18px; margin: 0 0 8px; }
+.profile-empty p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.profile-trip-list { display: grid; gap: 16px; }
+.shared-trip-card { padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--white); box-shadow: 0 6px 20px rgb(20 39 68 / 5%); }
+.trip-state { align-self: start; margin-bottom: 16px; padding: 5px 9px; background: var(--blue-soft); color: var(--ocean); border-radius: 6px; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.profile-manage { margin-top: 20px; }
+.profile-more-trips { margin-top: 16px; }
+.profile-more-trips summary { cursor: pointer; color: var(--ocean); font-weight: 700; padding: 14px 0; min-height: 44px; }
+.profile-more-trips[open] summary { margin-bottom: 10px; }
+.profile-identity--public { border-radius: 22px; margin-bottom: 24px; }
+.student-link { display: inline-flex; align-items: center; text-align: left; gap: 9px; padding: 4px 0; min-height: 44px; text-decoration: none; max-width: 100%; }
+.student-link > span { min-width: 0; }
+.student-link strong { font-size: 14px; line-height: 1.4; }
+.student-link-hint { display: block; font-size: 11px; text-decoration: underline; margin-top: 2px; }
+.profile-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; font-weight: 700; }
+.profile-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.profile-form legend, .profile-form label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.profile-form input:not([type='radio']) { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); color: var(--night); margin-bottom: 18px; font-size: 16px; }
+.profile-form input[type='radio'] { min-height: 0; width: 18px; height: 18px; accent-color: var(--ocean); margin: 0; }
+.profile-role-options { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.profile-role-options label { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; flex: 1; margin: 0; cursor: pointer; }
+.profile-role-options label:has(:checked) { border-color: var(--ocean); background: var(--blue-soft); }
+.profile-phone { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+.profile-phone > span { padding: 14px; font-weight: 750; color: var(--ocean); }
+.profile-phone input { margin: 0 !important; border: 0 !important; }
+.profile-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.profile-message { padding: 14px; border-radius: 10px; background: var(--success-soft); color: var(--success); line-height: 1.5; }
+.profile-message--error { background: var(--danger-soft); color: var(--danger); }
+@media (max-width: 400px) {
+ .profile-shell { padding: 20px 12px; }
+ .profile-section { padding: 20px 16px; }
+ .profile-identity { padding: 24px 18px; gap: 14px; align-items: flex-start; }
+ .profile-identity .student-avatar { width: 56px; height: 56px; font-size: 20px; }
+ .profile-identity-actions { padding: 18px; }
+ .profile-tabs button { font-size: 13px; }
+ .shared-trip-card { padding: 16px; }
+}

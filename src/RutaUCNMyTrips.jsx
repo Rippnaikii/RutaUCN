@@ -1,3 +1,4 @@
+import { StudentLink } from './components/StudentIdentity';
 import PageHeader from './components/PageHeader';
 import TripRoute from './components/TripRoute';
 import { colors } from './theme';
@@ -42,7 +43,7 @@ const RutaUCNMyTrips = () => {
               hora,
               aporte,
               estado,
-              conductor:usuarios ( nombre, correo, telefono )
+              conductor:usuarios ( id, nombre, correo, telefono )
             )
           `
           )
@@ -66,7 +67,7 @@ const RutaUCNMyTrips = () => {
             reservas (
               id,
               estado,
-              pasajero:usuarios ( nombre, correo, telefono )
+              pasajero:usuarios ( id, nombre, correo, telefono )
             )
           `
           )
@@ -307,7 +308,7 @@ const RutaUCNMyTrips = () => {
 
                   <TripRoute origen={v.origen} destino={v.destino} />
                   <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: colors.textoSecundario }}>
-                    Conductor: <strong>{conductorNombre}</strong> • 📍 {v.punto_encuentro}
+                    Conductor: <StudentLink id={v.conductor?.id} nombre={v.conductor?.nombre} /> • 📍 {v.punto_encuentro}
                   </p>
 
                   {r.estado !== 'cancelada' && (
@@ -430,7 +431,7 @@ const RutaUCNMyTrips = () => {
                           }}
                         >
                           <div style={{ fontSize: '13px', color: colors.azulMarino, fontWeight: '600' }}>
-                            {pNombre}
+                            <StudentLink id={res.pasajero?.id} nombre={res.pasajero?.nombre} />
                           </div>
                           {waPasajero && (
                             <a

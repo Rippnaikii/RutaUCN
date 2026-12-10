@@ -1,5 +1,6 @@
 import Brand from './components/Brand';
-import TripRoute from './components/TripRoute';
+import TripCard from './components/TripCard';
+import { StudentLink } from './components/StudentIdentity';
 import { colors } from './theme';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -113,6 +114,7 @@ const RutaUCNDashboard = () => {
         hora: viaje.hora,
         aporte: viaje.aporte,
         punto_encuentro: viaje.punto_encuentro || 'Estacionamientos Ingeniería UCN',
+        conductorId: viaje.conductor_id,
         conductorNombre:
           viaje.usuarios?.nombre ||
           viaje.usuarios?.correo?.split('@')[0] ||
@@ -266,21 +268,6 @@ const RutaUCNDashboard = () => {
       textAlign: 'center',
       border: `1px solid ${colors.lineaMenu}`,
     },
-    card: {
-      backgroundColor: colors.blanco,
-      borderRadius: '16px',
-      padding: '20px',
-      marginBottom: 0,
-      boxShadow: '0 6px 20px rgba(0, 51, 102, 0.05)',
-      position: 'relative',
-      overflow: 'hidden',
-      border: `1px solid ${colors.lineaMenu}`,
-    },
-    routeSub: {
-      fontSize: '12px',
-      color: colors.textoSecundario,
-      margin: '0 0 14px 0',
-    },
     metaContainer: {
       display: 'flex',
       justifyContent: 'space-between',
@@ -295,11 +282,6 @@ const RutaUCNDashboard = () => {
       textTransform: 'uppercase',
       letterSpacing: '0.4px',
       display: 'block',
-    },
-    metaValue: {
-      fontSize: '14px',
-      color: colors.azulMarino,
-      fontWeight: '700',
     },
     reserveButton: (disabled) => ({
       backgroundColor: disabled ? colors.azulSuave : colors.amarilloMostaza,
@@ -428,20 +410,12 @@ const RutaUCNDashboard = () => {
               const yaReservado = misReservasIds.has(viaje.id);
               const nombreConductor =
                 viaje.usuarios?.nombre ||
-                viaje.usuarios?.correo?.split('@')[0] ||
                 'Conductor UCN';
 
               return (
-                <article key={viaje.id} className="trip-card" style={styles.card}>
-                  <div className="trip-summary">
-                    <div><span>Salida</span><strong>{viaje.hora.slice(0, 5)} hrs</strong></div>
-                    <div className="trip-price"><span>Aporte por asiento</span><strong>{viaje.aporte}</strong></div>
-                  </div>
-                  <TripRoute origen={viaje.origen} destino={viaje.destino} />
-                  <p style={styles.routeSub}>Encuentro: {viaje.punto_encuentro || 'Estacionamientos Ingeniería UCN'}</p>
-                  <span className="trip-seats">{viaje.cupos} {viaje.cupos === 1 ? 'cupo disponible' : 'cupos disponibles'}</span>
+                <TripCard key={viaje.id} viaje={viaje}>
                   <div className="trip-footer" style={styles.metaContainer}>
-                    <div><span style={styles.metaLabel}>Conductor</span><span style={styles.metaValue}>{nombreConductor}</span></div>
+                    <div><span style={styles.metaLabel}>Conductor</span><StudentLink id={viaje.conductor_id} nombre={nombreConductor} /></div>
 
                     {esMiViaje ? (
                       <button
@@ -472,7 +446,7 @@ const RutaUCNDashboard = () => {
                       </button>
                     )}
                   </div>
-                </article>
+                </TripCard>
               );
             })}</div>
           )}
