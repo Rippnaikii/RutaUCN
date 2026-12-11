@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useAuth } from './AuthContext';
 import { crearEnlaceWhatsApp } from './utils/whatsapp';
+import { calcularDesgloseViaje, formatearCLP, parsearMontoCLP, TARIFA_SERVICIO_CLP } from './utils/pricing';
 import BottomNav from './components/BottomNav';
 
 const RutaUCNMyTrips = () => {
@@ -301,7 +302,7 @@ const RutaUCNMyTrips = () => {
                     }}
                   >
                     <span style={{ fontSize: '12px', fontWeight: '700', color: colors.azulMarino }}>
-                      {v.hora} hrs • {v.aporte}
+                      {v.hora} hrs • {calcularDesgloseViaje(v.aporte).totalPasajeroTexto} total ({formatearCLP(v.aporte)} + {formatearCLP(TARIFA_SERVICIO_CLP)} serv.)
                     </span>
                     <span style={styles.badge(r.estado)}>{r.estado}</span>
                   </div>
@@ -358,7 +359,72 @@ const RutaUCNMyTrips = () => {
             </button>
           </div>
         ) : (
-          misRutas.map((ruta) => {
+          <>
+            {(() => {
+              let totalPasajeros = 0;
+              let bencinaRecuperada = 0;
+              let comisionRutaUCN = 0;
+
+              misRutas.forEach((ruta) => {
+                if (ruta.estado === 'cancelado') return;
+                const confirmados = (ruta.reservas || []).filter(
+                  (res) => res.estado !== 'cancelada'
+                ).length;
+                totalPasajeros += confirmados;
+                bencinaRecuperada += parsearMontoCLP(ruta.aporte) * confirmados;
+                comisionRutaUCN += TARIFA_SERVICIO_CLP * confirmados;
+              });
+
+              return (
+                <div
+                  style={{
+                    ...styles.card,
+                    backgroundColor: colors.azulMarino,
+                    color: colors.blanco,
+                    border: 'none',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '11px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.8px',
+                      opacity: 0.85,
+                      fontWeight: '700',
+                      marginBottom: '10px',
+                    }}
+                  >
+                    Resumen económico de tus rutas
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gap: '10px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '11px', opacity: 0.8 }}>Bencina recup.</div>
+                      <div style={{ fontSize: '18px', fontWeight: '800', color: colors.amarilloMostaza }}>
+                        {formatearCLP(bencinaRecuperada)}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', opacity: 0.8 }}>Pasajeros</div>
+                      <div style={{ fontSize: '18px', fontWeight: '800' }}>{totalPasajeros}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', opacity: 0.8 }}>Serv. RutaUCN</div>
+                      <div style={{ fontSize: '18px', fontWeight: '800' }}>
+                        {formatearCLP(comisionRutaUCN)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {misRutas.map((ruta) => {
             const reservasActivas = (ruta.reservas || []).filter(
               (res) => res.estado !== 'cancelada'
             );
@@ -374,7 +440,7 @@ const RutaUCNMyTrips = () => {
                   }}
                 >
                   <span style={{ fontSize: '12px', fontWeight: '700', color: colors.azulMarino }}>
-                    {ruta.hora} hrs • {ruta.aporte}
+                    {ruta.hora} hrs • {formatearCLP(ruta.aporte)} (+{formatearCLP(TARIFA_SERVICIO_CLP)} serv.)
                   </span>
                   <span style={styles.badge(ruta.estado)}>{ruta.estado}</span>
                 </div>
@@ -469,7 +535,8 @@ const RutaUCNMyTrips = () => {
                 )}
               </div>
             );
-          })
+          })}
+          </>
         )}
       </div>
 

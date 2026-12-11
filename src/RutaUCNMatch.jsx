@@ -4,6 +4,7 @@ import PageHeader from './components/PageHeader';
 import { colors } from './theme';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { crearEnlaceWhatsApp } from './utils/whatsapp';
+import { calcularDesgloseViaje } from './utils/pricing';
 import BottomNav from './components/BottomNav';
 
 const RutaUCNMatch = () => {
@@ -160,6 +161,7 @@ const RutaUCNMatch = () => {
     );
   }
 
+  const desglose = calcularDesgloseViaje(viaje.aporte, 1);
   const mensaje = `Hola ${viaje.conductorNombre}, reservé un cupo en RutaUCN para tu viaje hacia ${viaje.destino} a las ${viaje.hora?.slice(0, 5)} hrs. ¿Nos vemos en ${viaje.punto_encuentro}?`;
   const urlWhatsApp = crearEnlaceWhatsApp(viaje.conductorTelefono, mensaje);
 
@@ -191,9 +193,28 @@ const RutaUCNMatch = () => {
               <span style={styles.detailLabel}>Punto de encuentro</span>
               <span style={styles.detailValue}>{viaje.punto_encuentro}</span>
             </div>
-            <div style={{ ...styles.detailRow, marginBottom: 0 }}>
-              <span style={styles.detailLabel}>Aporte acordado</span>
-              <span style={styles.detailValue}>{viaje.aporte}</span>
+            <div style={styles.detailRow}>
+              <span style={styles.detailLabel}>Aporte al conductor</span>
+              <span style={styles.detailValue}>{desglose.aporteConductorTexto}</span>
+            </div>
+            <div style={styles.detailRow}>
+              <span style={styles.detailLabel}>Tarifa servicio RutaUCN</span>
+              <span style={styles.detailValue}>{desglose.tarifaServicioTexto}</span>
+            </div>
+            <div
+              style={{
+                ...styles.detailRow,
+                marginBottom: 0,
+                paddingTop: '10px',
+                borderTop: `1px solid ${colors.lineaMenu}`,
+              }}
+            >
+              <span style={{ ...styles.detailLabel, color: colors.azulMarino, fontWeight: '800' }}>
+                Total pasajero
+              </span>
+              <span style={{ ...styles.detailValue, fontSize: '15px' }}>
+                {desglose.totalPasajeroTexto}
+              </span>
             </div>
           </div>
 

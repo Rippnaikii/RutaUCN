@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from './supabaseClient';
 import { useAuth } from './AuthContext';
 import { obtenerMensajeError } from './utils/errorMessages';
+import { calcularDesgloseViaje, formatearCLP, parsearMontoCLP } from './utils/pricing';
 import BottomNav from './components/BottomNav';
 
 const RutaUCNPublish = () => {
@@ -25,8 +26,8 @@ const RutaUCNPublish = () => {
     e.preventDefault();
     setErrorMsg('');
 
-    if (!origen.trim() || !destino.trim() || !hora.trim() || !aporte.trim()) {
-      setErrorMsg('Por favor completa origen, destino, hora y aporte.');
+    if (!origen.trim() || !destino.trim() || !hora.trim() || parsearMontoCLP(aporte) <= 0) {
+      setErrorMsg('Por favor completa origen, destino, hora y un aporte válido en pesos.');
       return;
     }
 
@@ -57,7 +58,7 @@ const RutaUCNPublish = () => {
           hora: hora.trim(),
           cupos_totales: cuposNum,
           cupos: cuposNum,
-          aporte: aporte.trim(),
+          aporte: formatearCLP(aporte),
           estado: 'activo',
         },
       ]);
@@ -271,12 +272,64 @@ const RutaUCNPublish = () => {
               <input id="rutaucnpublish-6"
                 style={styles.input}
                 type="text"
+                inputMode="numeric"
                 placeholder="Ej: $1.000"
                 value={aporte}
                 onChange={(e) => setAporte(e.target.value)}
+                onBlur={() => {
+                  if (parsearMontoCLP(aporte) > 0) setAporte(formatearCLP(aporte));
+                }}
                 required
               />
             </div>
+
+            {(() => {
+              const desglose = calcularDesgloseViaje(aporte, cupos);
+              if (desglose.aporteConductor <= 0) return null;
+              return (
+                <div
+                  style={{
+                    backgroundColor: colors.azulSuave,
+                    border: `1px solid ${colors.borde}`,
+                    borderRadius: '12px',
+                    padding: '14px 16px',
+                    marginBottom: '20px',
+                    fontSize: '13px',
+                    color: colors.azulMarino,
+                    lineHeight: '1.5',
+                  }}
+                >
+                  <div style={{ fontWeight: '800', marginBottom: '6px' }}>
+                    Resumen económico del viaje
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Tu aporte por asiento:</span>
+                    <strong>{desglose.aporteConductorTexto}</strong>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Tarifa de servicio RutaUCN:</span>
+                    <strong>+{desglose.tarifaServicioTexto}</strong>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      borderTop: `1px solid ${colors.borde}`,
+                      marginTop: '6px',
+                      paddingTop: '6px',
+                    }}
+                  >
+                    <span>Total que paga cada pasajero:</span>
+                    <strong>{desglose.totalPasajeroTexto}</strong>
+                  </div>
+                  <div style={{ fontSize: '12px', color: colors.textoSecundario, marginTop: '6px' }}>
+                    Si llenas los {cupos} cupos recuperas{' '}
+                    <strong style={{ color: colors.azulMarino }}>{desglose.recuperacionMaximaTexto}</strong>{' '}
+                    en bencina.
+                  </div>
+                </div>
+              );
+            })()}
 
             <button type="submit" style={styles.publishButton} disabled={publicando}>
               {publicando ? 'Publicando...' : 'Publicar Viaje'}

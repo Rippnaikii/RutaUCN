@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav';
 import ProfileEditor from './components/ProfileEditor';
 import ProfileTrips from './components/ProfileTrips';
 import { StudentAvatar } from './components/StudentIdentity';
+import { esAdminCorreo } from './RutaUCNAdmin';
 
 export default function RutaUCNProfile() {
   const { user, perfil, cerrarSesion, cargarPerfil } = useAuth();
@@ -64,6 +65,15 @@ export default function RutaUCNProfile() {
     {mensaje && <p role="status" className="profile-message">{mensaje}</p>}
     {editando && perfil && <ProfileEditor perfil={perfil} onClose={cerrarEditor} onSaved={() => { setMensaje('Perfil actualizado correctamente.'); cerrarEditor(); }} />}
     {user?.id && <ProfileTrips userId={user.id} />}
+    {esAdminCorreo(perfil?.correo || user?.email) && (
+      <section className="profile-section" aria-labelledby="admin-title">
+        <h2 id="admin-title">Administración RutaUCN</h2>
+        <p className="profile-note">Revisa los ingresos totales por rutas finalizadas y métricas de tracción en tiempo real.</p>
+        <button className="profile-button" onClick={() => navigate('/admin')}>
+          📊 Ver Panel de Ingresos (Admin)
+        </button>
+      </section>
+    )}
     <section className="profile-section" aria-labelledby="configuracion-title">
       <h2 id="configuracion-title">Configuración</h2>
       <p className="profile-note">Gestiona tu sesión en este dispositivo.</p>

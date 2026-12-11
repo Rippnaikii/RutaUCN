@@ -1,5 +1,6 @@
 import { colors } from './theme';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { AuthProvider, useAuth } from './AuthContext';
 import RutaUCNLogin from './RutaUCNLogin';
 import RutaUCNDashboard from './RutaUCNDashboard';
@@ -8,6 +9,7 @@ import RutaUCNMatch from './RutaUCNMatch';
 import RutaUCNMyTrips from './RutaUCNMyTrips';
 import RutaUCNProfile from './RutaUCNProfile';
 import RutaUCNPublicProfile from './RutaUCNPublicProfile';
+import RutaUCNAdmin from './RutaUCNAdmin';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -85,9 +87,18 @@ function App() {
             }
           />
           <Route path="/estudiantes/:id" element={<ProtectedRoute><RutaUCNPublicProfile /></ProtectedRoute>} />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <RutaUCNAdmin />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
+      <Analytics />
     </AuthProvider>
   );
 }
